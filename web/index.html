@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Freight Rate Estimator</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <span class="eyebrow">SPOTTER ASSESSMENT · OPTIONAL LOCAL DEMO</span>
+        <h1>Freight Rate Estimator</h1>
+        <p>
+          Estimate a shipment's rate using the trained coordinate-based model.
+        </p>
+      </div>
+      <span class="badge">● LOCAL MODEL</span>
+    </header>
+    <main>
+      <section class="card">
+        <div class="section-title">
+          <span class="step">01</span>
+          <div>
+            <h2>Shipment details</h2>
+            <p>
+              Enter route and load information. Known cities use training
+              coordinates.
+            </p>
+          </div>
+        </div>
+        <form id="shipment">
+          <div class="grid">
+            <label
+              >Pickup city
+              <select name="pickup" id="pickup" required>
+                <option>Lexington</option>
+              </select></label
+            >
+            <label
+              >Delivery city
+              <select name="delivery" id="delivery" required>
+                <option>Fort Wayne</option>
+              </select></label
+            >
+            <label id="pickup-other-label" hidden
+              >New pickup city
+              <input
+                name="pickup_other"
+                id="pickup_other"
+                placeholder="Enter city name"
+                disabled
+                maxlength="100"
+            /></label>
+            <label id="delivery-other-label" hidden
+              >New delivery city
+              <input
+                name="delivery_other"
+                id="delivery_other"
+                placeholder="Enter city name"
+                disabled
+                maxlength="100"
+            /></label>
+            <label
+              >Distance (miles)<input
+                name="distance"
+                type="number"
+                min="0.01"
+                step="any"
+                value="360"
+                required
+              />
+              <button class="route-button" id="route-distance" type="button">
+                Use typical route distance</button
+              ><small id="route-note" aria-live="polite"
+                >Example: 360 miles. Editable; not live routing.</small
+              ></label
+            >
+            <label
+              >Equipment
+              <select name="equipment" id="equipment" required>
+                <option>Dry Van</option>
+              </select></label
+            >
+            <label
+              >Weight (lb)<input
+                name="weight"
+                type="number"
+                min="0.01"
+                step="any"
+                value="32000"
+                required
+            /></label>
+            <label
+              >Shipment date<input
+                name="date"
+                type="date"
+                value="2025-12-01"
+                required
+            /></label>
+          </div>
+          <details id="coordinates">
+            <summary>Coordinates for new cities</summary>
+            <p>
+              Leave blank for cities already in the list. New cities need both
+              coordinates; no location is guessed.
+            </p>
+            <div class="grid">
+              <label
+                >Pickup latitude
+                <input
+                  name="pickup_lat"
+                  type="number"
+                  min="-90"
+                  max="90"
+                  step="any"
+                  placeholder="e.g. 38.04"
+              /></label>
+              <label
+                >Pickup longitude
+                <input
+                  name="pickup_lon"
+                  type="number"
+                  min="-180"
+                  max="180"
+                  step="any"
+                  placeholder="e.g. -84.50"
+              /></label>
+              <label
+                >Delivery latitude
+                <input
+                  name="delivery_lat"
+                  type="number"
+                  min="-90"
+                  max="90"
+                  step="any"
+                  placeholder="e.g. 41.08"
+              /></label>
+              <label
+                >Delivery longitude
+                <input
+                  name="delivery_lon"
+                  type="number"
+                  min="-180"
+                  max="180"
+                  step="any"
+                  placeholder="e.g. -85.14"
+              /></label>
+            </div>
+          </details>
+          <label class="actual"
+            >Actual quote (USD) <span>Optional, for comparison only</span
+            ><input
+              name="actual_rate"
+              type="number"
+              min="0.01"
+              step="any"
+              placeholder="Leave blank if unknown"
+          /></label>
+          <button type="submit">
+            Estimate freight rate <span aria-hidden="true">→</span>
+          </button>
+          <p id="error" role="alert" hidden></p>
+        </form>
+      </section>
+      <section class="card result" aria-live="polite">
+        <div class="section-title">
+          <span class="step">02</span>
+          <div>
+            <h2>Model estimate</h2>
+            <p>Predictions in US dollars.</p>
+          </div>
+        </div>
+        <div id="empty">
+          <span class="placeholder">—</span>
+          <p>Submit the shipment details to calculate an estimate.</p>
+        </div>
+        <div id="results" hidden>
+          <div class="output-label">ESTIMATED TOTAL</div>
+          <div id="estimate" class="estimate"></div>
+          <div class="rpm">
+            <span>Rate per mile</span><strong id="rpm"></strong>
+          </div>
+          <div class="source" id="source"></div>
+          <div id="comparison" hidden>
+            <h3>Comparison with your actual quote</h3>
+            <dl>
+              <div>
+                <dt>Actual quote</dt>
+                <dd id="actual"></dd>
+              </div>
+              <div>
+                <dt>Absolute difference</dt>
+                <dd id="difference"></dd>
+              </div>
+              <div>
+                <dt>Absolute percentage error</dt>
+                <dd id="pct"></dd>
+              </div>
+            </dl>
+          </div>
+          <ul id="warnings"></ul>
+        </div>
+        <div class="note">
+          <strong>Estimates, not guarantees.</strong>
+          <p>
+            The model was trained on January–October 2025. Actual final
+            validation prices were not supplied. A single estimate's accuracy
+            cannot be known without the real price.
+          </p>
+        </div>
+      </section>
+    </main>
+    <section class="card history-card">
+      <div class="section-title">
+        <span class="step">03</span>
+        <div>
+          <h2>Local prediction history</h2>
+          <p>
+            Successful predictions are recorded in your local SQLite database.
+            No data is sent elsewhere.
+          </p>
+        </div>
+        <button id="refresh-history" type="button" class="route-button">
+          Refresh
+        </button>
+      </div>
+      <div id="history-status" role="status">Loading history…</div>
+      <div class="table-wrap">
+        <table id="history-table" hidden>
+          <thead>
+            <tr>
+              <th>Route / shipment date</th>
+              <th>Miles</th>
+              <th>Equipment</th>
+              <th>Estimate</th>
+              <th>Actual</th>
+              <th>Absolute error</th>
+            </tr>
+          </thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <footer>
+      Optional assessment demonstration · Runs on your computer · SQLite history
+      remains local.
+    </footer>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+# Employer material and all generated or private artifacts
+/data/*
+!/data/README.md
+/score.py
+/docs/
+/outputs/
+/logs/
+/app_data/
+/validation_predictions.csv
+/original_files/
+*.sqlite
+*.sqlite3
+*.db
+*.joblib
+*.pkl
+*.csv
+*.zip
+*.xlsx
+
+# Environments, caches and credentials
+/vendor/
+/benchmark_vendor/
+/.venv/
+/venv/
+.env
+.env.*
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mplconfig*/
+.catboost/
+catboost_info/
+frontend/node_modules/
+web/dist/
